@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบจัดการสต็อก | Jimmy Hair Studio & LADDA</title>
+<style>
+  :root {
+    --primary: #7c3aed;
+    --primary-light: #ede9fe;
+    --primary-dark: #5b21b6;
+    --branch1: #7c3aed;
+    --branch2: #db2777;
+    --success: #059669;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --info: #0284c7;
+    --bg: #f5f3ff;
+    --card: #ffffff;
+    --text: #1e1b4b;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --shadow: 0 1px 3px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.08);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,.12);
+    --radius: 12px;
+    --accent: #7c3aed;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ===== LOGIN SCREEN ===== */
+  #loginScreen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 40%, #db2777 100%);
+    padding: 20px;
+  }
+  .login-container {
+    width: 100%;
+    max-width: 420px;
+  }
+  .login-logo {
+    text-align: center;
+    margin-bottom: 32px;
+    color: white;
+  }
+  .login-logo .logo-icon { font-size: 56px; margin-bottom: 10px; }
+  .login-logo h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+  .login-logo p { font-size: 13px; opacity: .7; margin-top: 4px; }
+
+  .branch-select-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .branch-select-btn {
+    background: rgba(255,255,255,.1);
+    border: 2px solid rgba(255,255,255,.2);
+    border-radius: 14px;
+    padding: 18px 12px;
+    text-align: center;
+    cursor: pointer;
+    color: white;
+    transition: all .2s;
+  }
+  .branch-select-btn:hover { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.5); }
+  .branch-select-btn.selected { background: rgba(255,255,255,.22); border-color: white; box-shadow: 0 0 0 3px rgba(255,255,255,.25); }
+  .branch-select-btn .b-icon { font-size: 30px; margin-bottom: 8px; }
+  .branch-select-btn .b-name { font-size: 13px; font-weight: 700; }
+  .branch-select-btn .b-sub { font-size: 11px; opacity: .7; margin-top: 2px; }
+
+  .login-card {
+    background: white;
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: 0 25px 60px rgba(0,0,0,.3);
+  }
+  .login-card h2 { font-size: 16px; font-weight: 700; margin-bottom: 20px; color: var(--text); }
+  .login-form-group { margin-bottom: 16px; }
+  .login-form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+  .login-input {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .15s;
+    font-family: inherit;
+  }
+  .login-input:focus { border-color: var(--accent); }
+  .login-error {
+    background: #fee2e2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #991b1b;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .login-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 10px;
+    border: none;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    color: white;
+    transition: all .15s;
+    background: linear-gradient(135deg, #7c3aed, #db2777);
+  }
+  .login-btn:hover { opacity: .9; transform: translateY(-1px); }
+  .login-hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 16px;
+  }
+
+  /* ===== APP (hidden until login) ===== */
+  #appScreen { display: none; }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, var(--accent) 0%, #db2777 100%);
+    color: white; padding: 0 24px; box-shadow: var(--shadow-lg);
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px; position: sticky; top: 0; z-index: 100;
+  }
+  .header-logo { font-size: 18px; font-weight: 700; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
+  .branch-pill {
+    font-size: 11px; font-weight: 600; padding: 3px 12px; border-radius: 20px;
+    background: rgba(255,255,255,.25); color: white;
+  }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .alert-badge {
+    background: #fbbf24; color: #1e1b4b; border-radius: 20px;
+    padding: 4px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.7} }
+  .alert-badge.hidden { display: none; }
+  .date-time { font-size: 12px; opacity: .8; }
+  .logout-btn {
+    background: rgba(255,255,255,.2); border: 1.5px solid rgba(255,255,255,.4);
+    color: white; border-radius: 8px; padding: 6px 14px; font-size: 12px;
+    font-weight: 600; cursor: pointer; transition: all .15s;
+  }
+  .logout-btn:hover { background: rgba(255,255,255,.3); }
+
+  /* NAV */
+  .nav {
+    display: flex; background: white; border-bottom: 1px solid var(--border);
+    padding: 0 24px; gap: 0; box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    position: sticky; top: 64px; z-index: 99;
+  }
+  .nav-item {
+    padding: 12px 18px; font-size: 13px; font-weight: 500; cursor: pointer;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    color: var(--text-muted); transition: all .2s;
+  }
+  .nav-item.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .nav-item:hover { color: var(--accent); background: var(--primary-light); }
+
+  /* MAIN */
+  .main { padding: 24px; max-width: 1400px; margin: 0 auto; }
+
+  /* CARDS */
+  .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 16px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+
+  /* STATS GRID */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--card); border-radius: var(--radius); padding: 18px 20px;
+    box-shadow: var(--shadow); border-left: 4px solid transparent; transition: transform .2s;
+  }
+  .stat-card:hover { transform: translateY(-2px); }
+  .stat-card.purple { border-left-color: var(--primary); }
+  .stat-card.green { border-left-color: var(--success); }
+  .stat-card.yellow { border-left-color: var(--warning); }
+  .stat-card.red { border-left-color: var(--danger); }
+  .stat-card.blue { border-left-color: var(--info); }
+  .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-bottom: 6px; }
+  .stat-value { font-size: 28px; font-weight: 700; }
+  .stat-card.purple .stat-value { color: var(--primary); }
+  .stat-card.green .stat-value { color: var(--success); }
+  .stat-card.yellow .stat-value { color: var(--warning); }
+  .stat-card.red .stat-value { color: var(--danger); }
+  .stat-card.blue .stat-value { color: var(--info); }
+  .stat-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media(max-width:900px){ .grid-2 { grid-template-columns: 1fr; } }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: #f8f7ff; color: var(--text-muted); font-size: 11px; font-weight: 600;
+       text-transform: uppercase; letter-spacing: .05em; padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 12px; border-bottom: 1px solid #f0f0f6; vertical-align: middle; }
+  tr:hover td { background: #faf9ff; }
+  tr:last-child td { border-bottom: none; }
+
+  /* BADGES */
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-success { background: #d1fae5; color: #065f46; }
+  .badge-warning { background: #fef3c7; color: #92400e; }
+  .badge-danger { background: #fee2e2; color: #991b1b; }
+  .badge-info { background: #e0f2fe; color: #075985; }
+  .badge-gray { background: #f3f4f6; color: #4b5563; }
+  .badge-purple { background: var(--primary-light); color: var(--primary); }
+
+  /* BUTTONS */
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px;
+         font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { opacity: .9; }
+  .btn-success { background: var(--success); color: white; }
+  .btn-success:hover { background: #047857; }
+  .btn-warning { background: var(--warning); color: white; }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-outline { background: white; color: var(--accent); border: 1.5px solid var(--accent); }
+  .btn-outline:hover { background: var(--primary-light); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-icon { width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; }
+
+  /* TOOLBAR */
+  .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+  .search-box { display: flex; align-items: center; gap: 8px; background: white; border: 1.5px solid var(--border); border-radius: 8px; padding: 7px 12px; flex: 1; min-width: 200px; }
+  .search-box input { border: none; outline: none; font-size: 13px; width: 100%; }
+  .filter-select { background: white; border: 1.5px solid var(--border); border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; outline: none; min-width: 130px; }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: white; border-radius: 16px; width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg); }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: white; z-index: 1; }
+  .modal-title { font-size: 16px; font-weight: 700; }
+  .modal-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: #f3f4f6; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+  .modal-body { padding: 24px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-grid.cols-1 { grid-template-columns: 1fr; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.span-2 { grid-column: span 2; }
+  label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  input[type=text], input[type=number], input[type=date], input[type=password], select, textarea {
+    border: 1.5px solid var(--border); border-radius: 8px; padding: 9px 12px;
+    font-size: 13px; outline: none; transition: border-color .15s; font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 60px; }
+  .input-group { display: flex; align-items: center; }
+  .input-group input { border-radius: 8px 0 0 8px; border-right: none; }
+  .input-addon { background: #f3f4f6; border: 1.5px solid var(--border); padding: 9px 12px; font-size: 13px; border-radius: 0 8px 8px 0; color: var(--text-muted); white-space: nowrap; }
+  .section-title { font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; margin: 20px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+
+  /* ALERT */
+  .alert-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa; margin-bottom: 8px; }
+  .alert-item.critical { background: #fef2f2; border-color: #fecaca; }
+  .alert-icon { font-size: 20px; flex-shrink: 0; }
+  .alert-text { flex: 1; font-size: 13px; }
+  .alert-text strong { display: block; font-weight: 600; }
+  .alert-text span { color: var(--text-muted); font-size: 12px; }
+
+  /* STOCK BAR */
+  .stock-bar { height: 6px; border-radius: 3px; background: #e5e7eb; overflow: hidden; margin-top: 4px; }
+  .stock-bar-fill { height: 100%; border-radius: 3px; transition: width .3s; }
+  .stock-ok .stock-bar-fill { background: var(--success); }
+  .stock-low .stock-bar-fill { background: var(--warning); }
+  .stock-critical .stock-bar-fill { background: var(--danger); }
+
+  /* PAGE */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* CATEGORY COLORS */
+  .cat-แชมพู { background: #dbeafe; color: #1d4ed8; }
+  .cat-ครีมนวด { background: #d1fae5; color: #065f46; }
+  .cat-สีผม { background: #ede9fe; color: #6d28d9; }
+  .cat-น้ำยาดัดผม { background: #fce7f3; color: #9d174d; }
+  .cat-น้ำยาเปลี่ยนสี { background: #fff7ed; color: #c2410c; }
+  .cat-ครีมยืดผม { background: #f0fdf4; color: #166534; }
+  .cat-ทรีทเม้นท์ { background: #fdf4ff; color: #86198f; }
+  .cat-อุปกรณ์ตัดผม { background: #f0f9ff; color: #0369a1; }
+  .cat-อุปกรณ์ทำสี { background: #fff1f2; color: #be123c; }
+  .cat-ผลิตภัณฑ์จัดแต่งทรง { background: #f7fee7; color: #3f6212; }
+  .cat-อื่นๆ { background: #f3f4f6; color: #374151; }
+
+  /* HISTORY */
+  .history-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .history-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .history-dot.in { background: var(--success); }
+  .history-dot.out { background: var(--danger); }
+  .history-dot.adjust { background: var(--warning); }
+  .history-info { flex: 1; }
+  .history-info .name { font-size: 13px; font-weight: 600; }
+  .history-info .detail { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .history-qty { font-size: 14px; font-weight: 700; }
+  .history-qty.in { color: var(--success); }
+  .history-qty.out { color: var(--danger); }
+  .history-qty.adjust { color: var(--warning); }
+
+  /* CONFIRM */
+  .confirm-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 2000; display: none; align-items: center; justify-content: center; }
+  .confirm-overlay.show { display: flex; }
+  .confirm-box { background: white; border-radius: 16px; padding: 24px; max-width: 360px; width: 90%; box-shadow: var(--shadow-lg); text-align: center; }
+  .confirm-icon { font-size: 40px; margin-bottom: 12px; }
+  .confirm-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .confirm-msg { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+  .confirm-actions { display: flex; gap: 10px; justify-content: center; }
+
+  /* TOAST */
+  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 3000; display: flex; flex-direction: column; gap: 8px; }
+  .toast { background: #1e1b4b; color: white; padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 500; box-shadow: var(--shadow-lg); transform: translateX(120%); transition: transform .3s; display: flex; align-items: center; gap: 8px; }
+  .toast.show { transform: translateX(0); }
+  .toast.success { background: var(--success); }
+  .toast.error { background: var(--danger); }
+  .toast.warning { background: var(--warning); color: #1e1b4b; }
+
+  .low-stock-row td { background: #fffbeb !important; }
+  .critical-stock-row td { background: #fff1f2 !important; }
+  .profit-positive { color: var(--success); font-weight: 700; }
+  .profit-negative { color: var(--danger); font-weight: 700; }
+  .empty-state { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+  .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+  .empty-state h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+
+  /* CHANGE PASSWORD MODAL */
+  .pwd-info { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 12px; font-size: 12px; color: #0369a1; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN SCREEN ===================== -->
+<div id="loginScreen">
+  <div class="login-container">
+    <div class="login-logo">
+      <div class="logo-icon">✂️</div>
+      <h1>ระบบสต็อกร้านทำผม</h1>
+      <p>กรุณาเลือกสาขาและเข้าสู่ระบบ</p>
+    </div>
+
+    <div class="branch-select-grid">
+      <div class="branch-select-btn selected" id="selectB1" onclick="selectBranch(1)">
+        <div class="b-icon">🏪</div>
+        <div class="b-name">Jimmy Hair Studio</div>
+        <div class="b-sub">สาขาที่ 1</div>
+      </div>
+      <div class="branch-select-btn" id="selectB2" onclick="selectBranch(2)">
+        <div class="b-icon">💜</div>
+        <div class="b-name">LADDA</div>
+        <div class="b-sub">สาขาที่ 2</div>
+      </div>
+    </div>
+
+    <div class="login-card">
+      <h2 id="loginCardTitle">🔐 เข้าสู่ระบบ — Jimmy Hair Studio</h2>
+      <div class="login-error" id="loginError">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</div>
+      <div class="login-form-group">
+        <label>ชื่อผู้ใช้</label>
+        <input class="login-input" type="text" id="loginUser" placeholder="ใส่ชื่อผู้ใช้..." onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div class="login-form-group">
+        <label>รหัสผ่าน</label>
+        <input class="login-input" type="password" id="loginPass" placeholder="ใส่รหัสผ่าน..." onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="login-btn" onclick="doLogin()">เข้าสู่ระบบ →</button>
+      <div class="login-hint">
+        Jimmy Hair Studio: <b>jimmy</b> / <b>jimmy1234</b><br>
+        LADDA: <b>ladda</b> / <b>ladda1234</b>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== APP SCREEN ===================== -->
+<div id="appScreen">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-logo">
+      ✂️ <span id="headerBranchName">Jimmy Hair Studio</span>
+      <span class="branch-pill" id="headerBranchPill">สาขาที่ 1</span>
+    </div>
+    <div class="header-right">
+      <div class="alert-badge hidden" id="globalAlertBadge" onclick="goToAlerts()">
+        ⚠️ ต้องสั่งซื้อ <span id="alertCount">0</span> รายการ
+      </div>
+      <div class="date-time" id="clock"></div>
+      <button class="logout-btn" onclick="confirmLogout()">🚪 ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <!-- NAV -->
+  <div class="nav">
+    <div class="nav-item active" onclick="showPage('dashboard',this)">📊 แดชบอร์ด</div>
+    <div class="nav-item" onclick="showPage('products',this)">📦 สินค้าทั้งหมด</div>
+    <div class="nav-item" onclick="showPage('stock-in',this)">📥 รับ / ใช้สินค้า</div>
+    <div class="nav-item" onclick="showPage('history',this)">📋 ประวัติ</div>
+    <div class="nav-item" onclick="showPage('alerts',this)">🔔 แจ้งเตือน</div>
+    <div class="nav-item" onclick="showPage('report',this)">📈 รายงาน</div>
+    <div class="nav-item" onclick="showPage('settings',this)">⚙️ ตั้งค่า</div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">⚠️ สินค้าที่ต้องสั่งซื้อ</div>
+          <div id="lowStockList"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">📊 สต็อกตามหมวดหมู่</div>
+          <div id="categoryChart"></div>
+        </div>
+      </div>
+      <div style="margin-top:20px" class="card">
+        <div class="card-title">🕐 รายการล่าสุด</div>
+        <div id="recentHistory"></div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="page" id="page-products">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+          <div style="font-size:16px;font-weight:700;">📦 รายการสินค้า</div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-outline btn-sm" onclick="exportCSV()">⬇️ Export CSV</button>
+            <button class="btn btn-primary" onclick="openAddProduct()">+ เพิ่มสินค้า</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="search-box">
+            🔍 <input type="text" id="searchInput" placeholder="ค้นหาชื่อสินค้า, แบรนด์, รหัส..." oninput="renderProducts()">
+          </div>
+          <select class="filter-select" id="filterCat" onchange="renderProducts()">
+            <option value="">ทุกหมวดหมู่</option>
+            <option>แชมพู</option><option>ครีมนวด</option><option>สีผม</option>
+            <option>น้ำยาดัดผม</option><option>น้ำยาเปลี่ยนสี</option>
+            <option>ครีมยืดผม</option><option>ทรีทเม้นท์</option>
+            <option>อุปกรณ์ตัดผม</option><option>อุปกรณ์ทำสี</option>
+            <option>ผลิตภัณฑ์จัดแต่งทรง</option><option>อื่นๆ</option>
+          </select>
+          <select class="filter-select" id="filterStatus" onchange="renderProducts()">
+            <option value="">ทุกสถานะ</option>
+            <option value="ok">สต็อกปกติ</option>
+            <option value="low">ใกล้หมด</option>
+            <option value="critical">หมดแล้ว</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รหัส</th><th>ชื่อสินค้า</th><th>หมวดหมู่</th><th>แบรนด์</th>
+                <th>คงเหลือ</th><th>ต่ำสุด</th><th>สถานะ</th>
+                <th>ต้นทุน</th><th>ราคาขาย</th><th>กำไร</th><th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="productTableBody"></tbody>
+          </table>
+        </div>
+        <div id="productEmpty" class="empty-state" style="display:none;">
+          <div class="emoji">📦</div><h3>ยังไม่มีสินค้า</h3><p>กด "เพิ่มสินค้า" เพื่อเริ่มต้น</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- STOCK IN/OUT -->
+    <div class="page" id="page-stock-in">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">📥 รับสินค้าเข้าสต็อก</div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label>สินค้า</label>
+            <select id="siProduct" style="width:100%;"></select>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>จำนวนที่รับ</label>
+              <div class="input-group"><input type="number" id="siQty" min="1" value="1"><div class="input-addon" id="siUnit">ชิ้น</div></div>
+            </div>
+            <div class="form-group">
+              <label>ราคาต้นทุน/หน่วย (฿)</label>
+              <input type="number" id="siCost" min="0" step="0.01" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label>วันที่รับ</label>
+              <input type="date" id="siDate">
+            </div>
+            <div class="form-group">
+              <label>เลขที่บิล/อ้างอิง</label>
+              <input type="text" id="siBill" placeholder="เช่น INV-001">
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:12px;">
+            <label>หมายเหตุ</label>
+            <input type="text" id="siNote" placeholder="บันทึกเพิ่มเติม...">
+          </div>
+          <button class="btn btn-success" style="margin-top:16px;width:100%;" onclick="doStockIn()">✅ บันทึกรับสินค้า</button>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-title">📤 ใช้สินค้า / ตัดสต็อก</div>
+            <div class="form-group" style="margin-bottom:12px;">
+              <label>สินค้า</label>
+              <select id="soProduct" style="width:100%;"></select>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>จำนวนที่ใช้</label>
+                <div class="input-group"><input type="number" id="soQty" min="1" value="1"><div class="input-addon" id="soUnit">ชิ้น</div></div>
+              </div>
+              <div class="form-group">
+                <label>วันที่ใช้</label>
+                <input type="date" id="soDate">
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:12px;">
+              <label>สาเหตุ / หมายเหตุ</label>
+              <input type="text" id="soNote" placeholder="เช่น ใช้บริการลูกค้า, สูญหาย...">
+            </div>
+            <button class="btn btn-danger" style="margin-top:16px;width:100%;" onclick="doStockOut()">🔻 บันทึกใช้สินค้า</button>
+          </div>
+          <div class="card">
+            <div class="card-title">⚖️ ปรับสต็อก (ตรวจนับ)</div>
+            <div class="form-group" style="margin-bottom:12px;">
+              <label>สินค้า</label>
+              <select id="adjProduct" style="width:100%;"></select>
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+              <label>จำนวนจริงที่นับได้</label>
+              <input type="number" id="adjQty" min="0" placeholder="ใส่จำนวนที่นับได้จริง">
+            </div>
+            <div class="form-group">
+              <label>หมายเหตุ</label>
+              <input type="text" id="adjNote" placeholder="เหตุผลการปรับ...">
+            </div>
+            <button class="btn btn-warning" style="margin-top:12px;width:100%;" onclick="doAdjust()">⚖️ ปรับยอดสต็อก</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="page" id="page-history">
+      <div class="card">
+        <div class="card-title">📋 ประวัติการรับ-จ่ายสินค้า</div>
+        <div class="toolbar">
+          <div class="search-box">🔍 <input type="text" id="histSearch" placeholder="ค้นหา..." oninput="renderHistory()"></div>
+          <select class="filter-select" id="histType" onchange="renderHistory()">
+            <option value="">ทุกประเภท</option>
+            <option value="in">รับสินค้า</option>
+            <option value="out">ใช้สินค้า</option>
+            <option value="adjust">ปรับสต็อก</option>
+          </select>
+          <input type="date" id="histDateFrom" class="filter-select" onchange="renderHistory()" style="min-width:130px;">
+          <input type="date" id="histDateTo" class="filter-select" onchange="renderHistory()" style="min-width:130px;">
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="page" id="page-alerts">
+      <div class="card">
+        <div class="card-title">🔔 การแจ้งเตือนสต็อก</div>
+        <div id="alertList"></div>
+      </div>
+    </div>
+
+    <!-- REPORT -->
+    <div class="page" id="page-report">
+      <div class="stats-grid" id="reportStats"></div>
+      <div class="grid-2" style="margin-top:20px;">
+        <div class="card">
+          <div class="card-title">💰 มูลค่าสต็อกตามหมวดหมู่</div>
+          <div id="reportByCategory"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">📦 สินค้าสต็อกสูงสุด Top 10</div>
+          <div id="reportTopStock"></div>
+        </div>
+      </div>
+      <div style="margin-top:20px;" class="card">
+        <div class="card-title">📊 สรุปการรับ-ใช้สินค้า 30 วันล่าสุด</div>
+        <div id="reportSummary"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">🔑 เปลี่ยนรหัสผ่าน</div>
+          <div class="pwd-info">💡 เปลี่ยนรหัสผ่านสำหรับสาขาที่คุณล็อคอินอยู่เท่านั้น</div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label>รหัสผ่านปัจจุบัน</label>
+            <input type="password" id="pwdOld" placeholder="รหัสผ่านเดิม">
+          </div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label>รหัสผ่านใหม่</label>
+            <input type="password" id="pwdNew" placeholder="รหัสผ่านใหม่">
+          </div>
+          <div class="form-group" style="margin-bottom:16px;">
+            <label>ยืนยันรหัสผ่านใหม่</label>
+            <input type="password" id="pwdConfirm" placeholder="ยืนยันรหัสผ่านใหม่">
+          </div>
+          <button class="btn btn-primary" onclick="changePassword()">💾 บันทึกรหัสผ่านใหม่</button>
+        </div>
+        <div class="card">
+          <div class="card-title">ℹ️ ข้อมูลสาขา</div>
+          <div style="font-size:14px;line-height:2;">
+            <div>🏪 <b>สาขา:</b> <span id="settingBranchName">-</span></div>
+            <div>👤 <b>ผู้ใช้:</b> <span id="settingUser">-</span></div>
+            <div>📦 <b>สินค้าทั้งหมด:</b> <span id="settingProductCount">-</span> รายการ</div>
+            <div>📋 <b>ประวัติรายการ:</b> <span id="settingHistCount">-</span> รายการ</div>
+          </div>
+          <hr style="margin:16px 0;border:none;border-top:1px solid var(--border);">
+          <button class="btn btn-danger btn-sm" onclick="confirmClearData()">🗑️ ล้างข้อมูลสาขานี้ทั้งหมด</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /appScreen -->
+
+<!-- MODAL: ADD/EDIT PRODUCT -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">➕ เพิ่มสินค้าใหม่</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="section-title">📌 ข้อมูลพื้นฐาน</div>
+      <div class="form-grid">
+        <div class="form-group span-2">
+          <label>ชื่อสินค้า *</label>
+          <input type="text" id="fName" placeholder="เช่น ครีมนวดผม Wella Nutri-Enrich">
+        </div>
+        <div class="form-group">
+          <label>รหัสสินค้า (SKU)</label>
+          <input type="text" id="fSku" placeholder="หากว่างจะสร้างอัตโนมัติ">
+        </div>
+        <div class="form-group">
+          <label>แบรนด์</label>
+          <input type="text" id="fBrand" placeholder="เช่น Wella, Schwarzkopf">
+        </div>
+        <div class="form-group">
+          <label>หมวดหมู่ *</label>
+          <select id="fCategory">
+            <option value="">-- เลือกหมวดหมู่ --</option>
+            <option>แชมพู</option><option>ครีมนวด</option><option>สีผม</option>
+            <option>น้ำยาดัดผม</option><option>น้ำยาเปลี่ยนสี</option>
+            <option>ครีมยืดผม</option><option>ทรีทเม้นท์</option>
+            <option>อุปกรณ์ตัดผม</option><option>อุปกรณ์ทำสี</option>
+            <option>ผลิตภัณฑ์จัดแต่งทรง</option><option>อื่นๆ</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>หน่วย</label>
+          <select id="fUnit">
+            <option>ขวด</option><option>หลอด</option><option>ชิ้น</option>
+            <option>แพ็ค</option><option>กิโลกรัม</option><option>ลิตร</option>
+            <option>กล่อง</option><option>ซอง</option><option>ชุด</option>
+          </select>
+        </div>
+      </div>
+      <div class="section-title">📦 ข้อมูลสต็อก</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>จำนวนสต็อกปัจจุบัน *</label>
+          <input type="number" id="fStock" min="0" value="0">
+        </div>
+        <div class="form-group">
+          <label>สต็อกขั้นต่ำ (แจ้งเตือน)</label>
+          <input type="number" id="fMinStock" min="0" value="5">
+        </div>
+        <div class="form-group">
+          <label>สต็อกสูงสุด (ควรมี)</label>
+          <input type="number" id="fMaxStock" min="0" value="50">
+        </div>
+        <div class="form-group">
+          <label>ที่เก็บ / ชั้นวาง</label>
+          <input type="text" id="fLocation" placeholder="เช่น ชั้น A1, ตู้เย็น">
+        </div>
+      </div>
+      <div class="section-title">💰 ราคา</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>ราคาต้นทุน (฿/หน่วย)</label>
+          <div class="input-group"><input type="number" id="fCostPrice" min="0" step="0.01" value="0"><div class="input-addon">฿</div></div>
+        </div>
+        <div class="form-group">
+          <label>ราคาขาย (฿/หน่วย)</label>
+          <div class="input-group"><input type="number" id="fSellPrice" min="0" step="0.01" value="0"><div class="input-addon">฿</div></div>
+        </div>
+        <div class="form-group">
+          <label>ซัพพลายเออร์ / ผู้ขาย</label>
+          <input type="text" id="fSupplier" placeholder="ชื่อร้านหรือบริษัทที่ซื้อ">
+        </div>
+        <div class="form-group">
+          <label>วันหมดอายุ</label>
+          <input type="date" id="fExpiry">
+        </div>
+      </div>
+      <div class="section-title">📝 ข้อมูลเพิ่มเติม</div>
+      <div class="form-grid cols-1">
+        <div class="form-group">
+          <label>รายละเอียดสินค้า</label>
+          <textarea id="fDesc" placeholder="ขนาด, สี, สรรพคุณ, วิธีใช้..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>หมายเหตุ</label>
+          <textarea id="fNote" placeholder="บันทึกเพิ่มเติม..."></textarea>
+        </div>
+      </div>
+      <input type="hidden" id="fId">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveProduct()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="confirmIcon">🗑️</div>
+    <div class="confirm-title" id="confirmTitle">ยืนยัน?</div>
+    <div class="confirm-msg" id="confirmMsg"></div>
+    <div class="confirm-actions">
+      <button class="btn btn-outline" onclick="closeConfirm()">ยกเลิก</button>
+      <button class="btn btn-danger" id="confirmBtn">ยืนยัน</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ============================================================
+// AUTH CONFIG — เปลี่ยนรหัสผ่านได้ที่นี่ หรือผ่านหน้าตั้งค่า
+// ============================================================
+const DEFAULT_ACCOUNTS = {
+  1: { user: 'jimmy', pass: 'jimmy1234', name: 'Jimmy Hair Studio', pill: 'สาขาที่ 1', icon: '🏪', accent: '#7c3aed', skuPrefix: 'JHS' },
+  2: { user: 'ladda', pass: 'ladda1234', name: 'LADDA',             pill: 'สาขาที่ 2', icon: '💜', accent: '#db2777', skuPrefix: 'LAD' }
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  loggedInBranch: null,  // 1 or 2, null = not logged in
+  loginBranchChoice: 1,  // which branch selected on login screen
+  page: 'dashboard',
+  products: JSON.parse(localStorage.getItem('salon_products') || '[]'),
+  history:  JSON.parse(localStorage.getItem('salon_history')  || '[]'),
+  accounts: JSON.parse(localStorage.getItem('salon_accounts') || 'null') || {
+    1: { pass: 'jimmy1234' },
+    2: { pass: 'ladda1234' }
+  },
+  skuCounter: parseInt(localStorage.getItem('salon_skuCounter') || '1')
+};
+
+// Seed sample data once
+if (state.products.length === 0) {
+  state.products = [
+    { id:'p1', branch:1, sku:'JHS-001', name:'แชมพูเคราติน Wella', brand:'Wella', category:'แชมพู', unit:'ขวด', stock:12, minStock:5, maxStock:30, costPrice:180, sellPrice:280, location:'ชั้น A1', supplier:'บริษัท Wella', expiry:'', desc:'แชมพูเพื่อผมเสีย', note:'', createdAt: new Date().toISOString() },
+    { id:'p2', branch:1, sku:'JHS-002', name:'ครีมนวดผม Schwarzkopf BC', brand:'Schwarzkopf', category:'ครีมนวด', unit:'หลอด', stock:3, minStock:5, maxStock:20, costPrice:220, sellPrice:350, location:'ชั้น A2', supplier:'ห้างโกศล', expiry:'', desc:'ครีมนวดบำรุงผมแห้ง', note:'', createdAt: new Date().toISOString() },
+    { id:'p3', branch:1, sku:'JHS-003', name:'สีผม Goldwell #6N', brand:'Goldwell', category:'สีผม', unit:'หลอด', stock:8, minStock:10, maxStock:50, costPrice:95, sellPrice:0, location:'ชั้น B1', supplier:'ห้างโกศล', expiry:'2026-12-31', desc:'น้ำตาลธรรมชาติ', note:'', createdAt: new Date().toISOString() },
+    { id:'p4', branch:1, sku:'JHS-004', name:'น้ำยาดัดผม Freshair', brand:'Freshair', category:'น้ำยาดัดผม', unit:'ขวด', stock:0, minStock:3, maxStock:15, costPrice:150, sellPrice:0, location:'ชั้น B2', supplier:'บริษัทแฮร์ซัพพลาย', expiry:'', desc:'สำหรับผมทั่วไป', note:'', createdAt: new Date().toISOString() },
+    { id:'p5', branch:1, sku:'JHS-005', name:'กรรไกรตัดผม Yasaka 6"', brand:'Yasaka', category:'อุปกรณ์ตัดผม', unit:'ชิ้น', stock:2, minStock:1, maxStock:5, costPrice:1200, sellPrice:0, location:'ลิ้นชักช่าง', supplier:'ร้านอุปกรณ์ช่าง', expiry:'', desc:'สแตนเลสญี่ปุ่น', note:'', createdAt: new Date().toISOString() },
+    { id:'p6', branch:2, sku:'LAD-001', name:'แชมพู Pantene Pro-V', brand:'Pantene', category:'แชมพู', unit:'ขวด', stock:15, minStock:5, maxStock:30, costPrice:120, sellPrice:180, location:'ชั้น 1', supplier:'Makro', expiry:'', desc:'สูตร Pro-V', note:'', createdAt: new Date().toISOString() },
+    { id:'p7', branch:2, sku:'LAD-002', name:'สีผม Loreal #7A', brand:"L'Oreal", category:'สีผม', unit:'หลอด', stock:4, minStock:8, maxStock:40, costPrice:85, sellPrice:0, location:'ชั้น 2', supplier:"L'Oreal Thailand", expiry:'2027-06-30', desc:'บลอนด์เทา', note:'', createdAt: new Date().toISOString() },
+    { id:'p8', branch:2, sku:'LAD-003', name:'Olaplex No.3', brand:'Olaplex', category:'ทรีทเม้นท์', unit:'ขวด', stock:6, minStock:3, maxStock:20, costPrice:890, sellPrice:1200, location:'ชั้น 3', supplier:'Official Olaplex', expiry:'', desc:'Bond Builder', note:'', createdAt: new Date().toISOString() },
+  ];
+  state.skuCounter = 9;
+  save();
+}
+
+function save() {
+  localStorage.setItem('salon_products', JSON.stringify(state.products));
+  localStorage.setItem('salon_history',  JSON.stringify(state.history));
+  localStorage.setItem('salon_accounts', JSON.stringify(state.accounts));
+  localStorage.setItem('salon_skuCounter', state.skuCounter);
+}
+
+// ============================================================
+// LOGIN
+// ============================================================
+let loginBranchChoice = 1;
+
+function selectBranch(b) {
+  loginBranchChoice = b;
+  document.getElementById('selectB1').className = 'branch-select-btn' + (b===1?' selected':'');
+  document.getElementById('selectB2').className = 'branch-select-btn' + (b===2?' selected':'');
+  const acc = DEFAULT_ACCOUNTS[b];
+  document.getElementById('loginCardTitle').textContent = `🔐 เข้าสู่ระบบ — ${acc.name}`;
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').style.display = 'none';
+}
+
+function doLogin() {
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const b = loginBranchChoice;
+  const acc = DEFAULT_ACCOUNTS[b];
+  const storedPass = state.accounts[b]?.pass || acc.pass;
+
+  if (user === acc.user && pass === storedPass) {
+    state.loggedInBranch = b;
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appScreen').style.display = 'block';
+    applyBranchTheme(b);
+    updateBadgeCounts();
+    renderDashboard();
+    renderStockInPage();
+    // update settings tab
+    document.getElementById('settingBranchName').textContent = acc.name;
+    document.getElementById('settingUser').textContent = acc.user;
+    showToast(`✅ ยินดีต้อนรับ ${acc.name}`, 'success');
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+    document.getElementById('loginPass').value = '';
+  }
+}
+
+function applyBranchTheme(b) {
+  const acc = DEFAULT_ACCOUNTS[b];
+  document.documentElement.style.setProperty('--accent', acc.accent);
+  document.getElementById('headerBranchName').textContent = acc.icon + ' ' + acc.name;
+  document.getElementById('headerBranchPill').textContent = acc.pill;
+}
+
+function confirmLogout() {
+  showConfirm('🚪', 'ออกจากระบบ?', 'ต้องการออกจากระบบและกลับหน้าล็อคอิน?', doLogout, 'ออกจากระบบ');
+}
+
+function doLogout() {
+  state.loggedInBranch = null;
+  document.getElementById('appScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').style.display = 'none';
+  closeConfirm();
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function branchProducts() { return state.products.filter(p => p.branch === state.loggedInBranch); }
+function branchHistory()  { return state.history.filter(h => h.branch === state.loggedInBranch); }
+function fmt(n)    { return Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtInt(n) { return Number(n||0).toLocaleString('th-TH'); }
+function today()   { return new Date().toISOString().split('T')[0]; }
+function stockStatus(p) { if(p.stock===0) return 'critical'; if(p.stock<=p.minStock) return 'low'; return 'ok'; }
+function statusBadge(p) {
+  const s = stockStatus(p);
+  if(s==='critical') return '<span class="badge badge-danger">⛔ หมด</span>';
+  if(s==='low')      return '<span class="badge badge-warning">⚠️ ใกล้หมด</span>';
+  return '<span class="badge badge-success">✅ ปกติ</span>';
+}
+function genSku() {
+  const prefix = DEFAULT_ACCOUNTS[state.loggedInBranch].skuPrefix;
+  return `${prefix}-${String(state.skuCounter++).padStart(3,'0')}`;
+}
+function categoryClass(cat) { return 'cat-'+(cat||'อื่นๆ'); }
+
+// ============================================================
+// CLOCK
+// ============================================================
+function updateClock() {
+  document.getElementById('clock').textContent = new Date().toLocaleString('th-TH',{
+    day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'
+  });
+}
+setInterval(updateClock, 1000); updateClock();
+
+// ============================================================
+// PAGE NAV
+// ============================================================
+function showPage(pg, el) {
+  state.page = pg;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+pg).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  if(pg==='dashboard') renderDashboard();
+  else if(pg==='products') renderProducts();
+  else if(pg==='stock-in') renderStockInPage();
+  else if(pg==='history') renderHistory();
+  else if(pg==='alerts') renderAlerts();
+  else if(pg==='report') renderReport();
+  else if(pg==='settings') renderSettings();
+}
+
+function goToAlerts() {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-alerts').classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  renderAlerts();
+}
+
+// ============================================================
+// BADGE COUNTS
+// ============================================================
+function updateBadgeCounts() {
+  if(!state.loggedInBranch) return;
+  const bp = branchProducts();
+  const lowCount = bp.filter(p => stockStatus(p) !== 'ok').length;
+  const badge = document.getElementById('globalAlertBadge');
+  if(lowCount > 0) { badge.classList.remove('hidden'); document.getElementById('alertCount').textContent = lowCount; }
+  else badge.classList.add('hidden');
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  const bp = branchProducts();
+  const low  = bp.filter(p => stockStatus(p)==='low');
+  const crit = bp.filter(p => stockStatus(p)==='critical');
+  const totalCost = bp.reduce((s,p) => s+(p.costPrice*p.stock), 0);
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card purple"><div class="stat-label">สินค้าทั้งหมด</div><div class="stat-value">${bp.length}</div><div class="stat-sub">รายการ</div></div>
+    <div class="stat-card green"><div class="stat-label">สต็อกปกติ</div><div class="stat-value">${bp.length-low.length-crit.length}</div><div class="stat-sub">รายการ</div></div>
+    <div class="stat-card yellow"><div class="stat-label">ใกล้หมด</div><div class="stat-value">${low.length}</div><div class="stat-sub">รายการ</div></div>
+    <div class="stat-card red"><div class="stat-label">หมดแล้ว</div><div class="stat-value">${crit.length}</div><div class="stat-sub">รายการ</div></div>
+    <div class="stat-card blue"><div class="stat-label">มูลค่าสต็อก (ต้นทุน)</div><div class="stat-value" style="font-size:18px;">฿${fmt(totalCost)}</div><div class="stat-sub">ณ ปัจจุบัน</div></div>
+  `;
+
+  const alerts = [...crit, ...low].slice(0,8);
+  document.getElementById('lowStockList').innerHTML = alerts.length === 0
+    ? '<div class="empty-state" style="padding:20px"><div class="emoji">✅</div><p>สต็อกทุกรายการปกติ</p></div>'
+    : alerts.map(p => {
+        const isCrit = stockStatus(p)==='critical';
+        return `<div class="alert-item${isCrit?' critical':''}">
+          <div class="alert-icon">${isCrit?'⛔':'⚠️'}</div>
+          <div class="alert-text"><strong>${p.name}</strong>
+          <span>คงเหลือ: <b>${p.stock} ${p.unit}</b> / ขั้นต่ำ: ${p.minStock} ${p.unit}</span></div>
+          <button class="btn btn-sm btn-success" onclick="quickStockIn('${p.id}')">+ รับ</button>
+        </div>`;
+      }).join('');
+
+  const cats = {};
+  bp.forEach(p => { cats[p.category||'อื่นๆ'] = (cats[p.category||'อื่นๆ']||0)+1; });
+  const catList = Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  const maxCat = catList[0]?.[1]||1;
+  document.getElementById('categoryChart').innerHTML = catList.length===0
+    ? '<div class="empty-state" style="padding:20px"><p>ยังไม่มีข้อมูล</p></div>'
+    : catList.map(([cat,cnt]) => `
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+          <span class="badge ${categoryClass(cat)}">${cat}</span>
+          <span style="font-weight:700;">${cnt} รายการ</span>
+        </div>
+        <div class="stock-bar stock-ok"><div class="stock-bar-fill" style="width:${(cnt/maxCat*100).toFixed(0)}%"></div></div>
+      </div>`).join('');
+
+  const bh = branchHistory().slice(-8).reverse();
+  document.getElementById('recentHistory').innerHTML = bh.length===0
+    ? '<div class="empty-state" style="padding:20px"><p>ยังไม่มีประวัติ</p></div>'
+    : bh.map(historyRow).join('');
+}
+
+function historyRow(h) {
+  const icons  = { in:'📥', out:'📤', adjust:'⚖️' };
+  const labels = { in:'รับสินค้า', out:'ใช้สินค้า', adjust:'ปรับสต็อก' };
+  return `<div class="history-item">
+    <div class="history-dot ${h.type}"></div>
+    <div class="history-info">
+      <div class="name">${icons[h.type]} ${h.productName}</div>
+      <div class="detail">${labels[h.type]} | ${h.note||''} | ${new Date(h.date||h.createdAt).toLocaleDateString('th-TH')}</div>
+    </div>
+    <div class="history-qty ${h.type}">${h.type==='in'?'+':h.type==='out'?'-':'±'}${h.qty} ${h.unit}</div>
+  </div>`;
+}
+
+// ============================================================
+// PRODUCTS
+// ============================================================
+function renderProducts() {
+  const search  = (document.getElementById('searchInput')?.value||'').toLowerCase();
+  const cat     = document.getElementById('filterCat')?.value||'';
+  const statusF = document.getElementById('filterStatus')?.value||'';
+  let bp = branchProducts().filter(p => {
+    const ms = !search || p.name.toLowerCase().includes(search)||(p.brand||'').toLowerCase().includes(search)||(p.sku||'').toLowerCase().includes(search);
+    const mc = !cat || p.category===cat;
+    const mst = !statusF || stockStatus(p)===(statusF==='ok'?'ok':statusF==='low'?'low':'critical');
+    return ms && mc && mst;
+  });
+
+  const tbody = document.getElementById('productTableBody');
+  const empty = document.getElementById('productEmpty');
+  if(bp.length===0){ tbody.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+
+  tbody.innerHTML = bp.map(p => {
+    const s = stockStatus(p);
+    const rowClass = s==='critical'?'critical-stock-row':s==='low'?'low-stock-row':'';
+    const profit = p.sellPrice - p.costPrice;
+    const pct = p.maxStock>0 ? Math.min(100,(p.stock/p.maxStock*100)) : 0;
+    const barClass = s==='critical'?'stock-critical':s==='low'?'stock-low':'stock-ok';
+    return `<tr class="${rowClass}">
+      <td><code style="font-size:11px;">${p.sku||''}</code></td>
+      <td>
+        <div style="font-weight:600;">${p.name}</div>
+        ${p.desc?`<div style="font-size:11px;color:var(--text-muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.desc}</div>`:''}
+        ${p.expiry?`<div style="font-size:10px;color:var(--danger);">หมดอายุ: ${p.expiry}</div>`:''}
+      </td>
+      <td><span class="badge ${categoryClass(p.category)}">${p.category||'-'}</span></td>
+      <td>${p.brand||'-'}</td>
+      <td>
+        <div style="font-weight:700;font-size:14px;">${p.stock} <span style="font-size:11px;color:var(--text-muted);">${p.unit}</span></div>
+        <div class="${barClass}"><div class="stock-bar"><div class="stock-bar-fill" style="width:${pct}%"></div></div></div>
+      </td>
+      <td>${p.minStock} ${p.unit}</td>
+      <td>${statusBadge(p)}</td>
+      <td>฿${fmt(p.costPrice)}</td>
+      <td>฿${fmt(p.sellPrice)}</td>
+      <td class="${profit>=0?'profit-positive':'profit-negative'}">฿${fmt(profit)}</td>
+      <td>
+        <div style="display:flex;gap:4px;">
+          <button class="btn btn-sm btn-success btn-icon" title="รับสินค้า" onclick="quickStockIn('${p.id}')">📥</button>
+          <button class="btn btn-sm btn-outline btn-icon" title="แก้ไข" onclick="openEditProduct('${p.id}')">✏️</button>
+          <button class="btn btn-sm btn-danger btn-icon" title="ลบ" onclick="confirmDelete('${p.id}')">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ============================================================
+// ADD / EDIT PRODUCT
+// ============================================================
+function openAddProduct() {
+  document.getElementById('modalTitle').textContent = '➕ เพิ่มสินค้าใหม่';
+  ['fId','fName','fSku','fBrand','fLocation','fSupplier','fExpiry','fDesc','fNote'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fCategory').value='';
+  document.getElementById('fUnit').value='ขวด';
+  document.getElementById('fStock').value=0;
+  document.getElementById('fMinStock').value=5;
+  document.getElementById('fMaxStock').value=50;
+  document.getElementById('fCostPrice').value=0;
+  document.getElementById('fSellPrice').value=0;
+  document.getElementById('productModal').classList.add('show');
+}
+
+function openEditProduct(id) {
+  const p = state.products.find(x=>x.id===id); if(!p) return;
+  document.getElementById('modalTitle').textContent='✏️ แก้ไขสินค้า';
+  document.getElementById('fId').value=p.id;
+  document.getElementById('fName').value=p.name;
+  document.getElementById('fSku').value=p.sku||'';
+  document.getElementById('fBrand').value=p.brand||'';
+  document.getElementById('fCategory').value=p.category||'';
+  document.getElementById('fUnit').value=p.unit||'ขวด';
+  document.getElementById('fStock').value=p.stock;
+  document.getElementById('fMinStock').value=p.minStock;
+  document.getElementById('fMaxStock').value=p.maxStock||50;
+  document.getElementById('fLocation').value=p.location||'';
+  document.getElementById('fCostPrice').value=p.costPrice||0;
+  document.getElementById('fSellPrice').value=p.sellPrice||0;
+  document.getElementById('fSupplier').value=p.supplier||'';
+  document.getElementById('fExpiry').value=p.expiry||'';
+  document.getElementById('fDesc').value=p.desc||'';
+  document.getElementById('fNote').value=p.note||'';
+  document.getElementById('productModal').classList.add('show');
+}
+
+function closeModal() { document.getElementById('productModal').classList.remove('show'); }
+
+function saveProduct() {
+  const name = document.getElementById('fName').value.trim();
+  const category = document.getElementById('fCategory').value;
+  if(!name){ showToast('กรุณาใส่ชื่อสินค้า','error'); return; }
+  if(!category){ showToast('กรุณาเลือกหมวดหมู่','error'); return; }
+  const id = document.getElementById('fId').value;
+  const data = {
+    branch: state.loggedInBranch,
+    sku: document.getElementById('fSku').value.trim()||genSku(),
+    name, brand: document.getElementById('fBrand').value.trim(), category,
+    unit: document.getElementById('fUnit').value,
+    stock: parseFloat(document.getElementById('fStock').value)||0,
+    minStock: parseFloat(document.getElementById('fMinStock').value)||5,
+    maxStock: parseFloat(document.getElementById('fMaxStock').value)||50,
+    location: document.getElementById('fLocation').value.trim(),
+    costPrice: parseFloat(document.getElementById('fCostPrice').value)||0,
+    sellPrice: parseFloat(document.getElementById('fSellPrice').value)||0,
+    supplier: document.getElementById('fSupplier').value.trim(),
+    expiry: document.getElementById('fExpiry').value,
+    desc: document.getElementById('fDesc').value.trim(),
+    note: document.getElementById('fNote').value.trim(),
+  };
+  if(id){ const idx=state.products.findIndex(p=>p.id===id); state.products[idx]={...state.products[idx],...data}; showToast('✅ แก้ไขสินค้าเรียบร้อย','success'); }
+  else { data.id='p'+Date.now(); data.createdAt=new Date().toISOString(); state.products.push(data); showToast('✅ เพิ่มสินค้าเรียบร้อย','success'); }
+  save(); closeModal(); updateBadgeCounts(); renderProducts();
+}
+
+// ============================================================
+// DELETE
+// ============================================================
+function confirmDelete(id) {
+  const p = state.products.find(x=>x.id===id);
+  showConfirm('🗑️', 'ยืนยันการลบ?', `ต้องการลบ "${p?.name}" ออกจากระบบ? ข้อมูลจะหายถาวร`, ()=>{ doDelete(id); closeConfirm(); }, 'ลบ');
+}
+function doDelete(id) {
+  state.products = state.products.filter(p=>p.id!==id);
+  save(); updateBadgeCounts(); renderProducts();
+  showToast('🗑️ ลบสินค้าแล้ว','warning');
+}
+
+// ============================================================
+// STOCK IN / OUT
+// ============================================================
+function renderStockInPage() {
+  const bp = branchProducts();
+  const opts = bp.map(p=>`<option value="${p.id}" data-unit="${p.unit}">${p.sku?'['+p.sku+'] ':''}${p.name} (คงเหลือ: ${p.stock} ${p.unit})</option>`).join('');
+  ['siProduct','soProduct','adjProduct'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.innerHTML='<option value="">-- เลือกสินค้า --</option>'+opts;
+  });
+  ['siDate','soDate'].forEach(id=>{ const el=document.getElementById(id); if(el&&!el.value) el.value=today(); });
+  document.getElementById('siProduct').onchange = function(){
+    const p=state.products.find(x=>x.id===this.value);
+    if(p){ document.getElementById('siUnit').textContent=p.unit; document.getElementById('siCost').value=p.costPrice||''; }
+  };
+  document.getElementById('soProduct').onchange = function(){
+    const p=state.products.find(x=>x.id===this.value);
+    if(p) document.getElementById('soUnit').textContent=p.unit;
+  };
+}
+
+function doStockIn() {
+  const pid=document.getElementById('siProduct').value;
+  const qty=parseFloat(document.getElementById('siQty').value);
+  const cost=parseFloat(document.getElementById('siCost').value)||0;
+  const date=document.getElementById('siDate').value;
+  const bill=document.getElementById('siBill').value;
+  const note=document.getElementById('siNote').value;
+  if(!pid){ showToast('กรุณาเลือกสินค้า','error'); return; }
+  if(!qty||qty<=0){ showToast('กรุณาใส่จำนวน','error'); return; }
+  const p=state.products.find(x=>x.id===pid);
+  p.stock+=qty; if(cost>0) p.costPrice=cost;
+  state.history.push({id:'h'+Date.now(), branch:state.loggedInBranch, type:'in', productId:pid, productName:p.name, unit:p.unit, qty, cost, date, bill, note, createdAt:new Date().toISOString()});
+  save(); updateBadgeCounts();
+  document.getElementById('siQty').value=1; document.getElementById('siBill').value=''; document.getElementById('siNote').value='';
+  showToast(`✅ รับ ${qty} ${p.unit} "${p.name}" แล้ว`,'success');
+  renderStockInPage();
+}
+
+function doStockOut() {
+  const pid=document.getElementById('soProduct').value;
+  const qty=parseFloat(document.getElementById('soQty').value);
+  const date=document.getElementById('soDate').value;
+  const note=document.getElementById('soNote').value;
+  if(!pid){ showToast('กรุณาเลือกสินค้า','error'); return; }
+  if(!qty||qty<=0){ showToast('กรุณาใส่จำนวน','error'); return; }
+  const p=state.products.find(x=>x.id===pid);
+  if(p.stock<qty){ showToast(`สต็อกไม่พอ! คงเหลือ ${p.stock} ${p.unit}`,'error'); return; }
+  p.stock-=qty;
+  state.history.push({id:'h'+Date.now(), branch:state.loggedInBranch, type:'out', productId:pid, productName:p.name, unit:p.unit, qty, date, note, createdAt:new Date().toISOString()});
+  save(); updateBadgeCounts();
+  document.getElementById('soQty').value=1; document.getElementById('soNote').value='';
+  showToast(`✅ ตัดสต็อก ${qty} ${p.unit} "${p.name}" แล้ว`,'success');
+  if(stockStatus(p)!=='ok') showToast(`⚠️ "${p.name}" ใกล้หมดแล้ว!`,'warning');
+  renderStockInPage();
+}
+
+function doAdjust() {
+  const pid=document.getElementById('adjProduct').value;
+  const newQty=parseFloat(document.getElementById('adjQty').value);
+  const note=document.getElementById('adjNote').value;
+  if(!pid){ showToast('กรุณาเลือกสินค้า','error'); return; }
+  if(isNaN(newQty)||newQty<0){ showToast('กรุณาใส่จำนวน','error'); return; }
+  const p=state.products.find(x=>x.id===pid);
+  const diff=newQty-p.stock; p.stock=newQty;
+  state.history.push({id:'h'+Date.now(), branch:state.loggedInBranch, type:'adjust', productId:pid, productName:p.name, unit:p.unit, qty:Math.abs(diff), diff, note, createdAt:new Date().toISOString()});
+  save(); updateBadgeCounts();
+  showToast(`⚖️ ปรับสต็อก "${p.name}" เป็น ${newQty} ${p.unit}`,'success');
+  document.getElementById('adjQty').value=''; document.getElementById('adjNote').value='';
+  renderStockInPage();
+}
+
+function quickStockIn(id) {
+  showPage('stock-in', null);
+  document.querySelectorAll('.nav-item')[2].classList.add('active');
+  setTimeout(()=>{ renderStockInPage(); setTimeout(()=>{ const el=document.getElementById('siProduct'); if(el){ el.value=id; el.dispatchEvent(new Event('change')); }},100); },50);
+}
+
+// ============================================================
+// HISTORY
+// ============================================================
+function renderHistory() {
+  const search = (document.getElementById('histSearch')?.value||'').toLowerCase();
+  const type   = document.getElementById('histType')?.value||'';
+  const from   = document.getElementById('histDateFrom')?.value||'';
+  const to     = document.getElementById('histDateTo')?.value||'';
+  let bh = branchHistory();
+  if(search) bh=bh.filter(h=>h.productName.toLowerCase().includes(search)||(h.note||'').toLowerCase().includes(search));
+  if(type)   bh=bh.filter(h=>h.type===type);
+  if(from)   bh=bh.filter(h=>(h.date||h.createdAt.split('T')[0])>=from);
+  if(to)     bh=bh.filter(h=>(h.date||h.createdAt.split('T')[0])<=to);
+  bh=bh.slice().reverse();
+  document.getElementById('historyList').innerHTML = bh.length===0
+    ? '<div class="empty-state"><div class="emoji">📋</div><h3>ยังไม่มีประวัติ</h3></div>'
+    : bh.map(historyRow).join('');
+}
+
+// ============================================================
+// ALERTS
+// ============================================================
+function renderAlerts() {
+  const bp = branchProducts();
+  const critical = bp.filter(p=>p.stock===0);
+  const low      = bp.filter(p=>p.stock>0&&p.stock<=p.minStock);
+  const expiring = bp.filter(p=>{ if(!p.expiry) return false; const d=(new Date(p.expiry)-new Date())/(1000*60*60*24); return d<=90&&d>=0; });
+  let html='';
+  if(critical.length===0&&low.length===0&&expiring.length===0){
+    html='<div class="empty-state"><div class="emoji">✅</div><h3>ไม่มีการแจ้งเตือน</h3><p>สต็อกทุกรายการอยู่ในเกณฑ์ปกติ</p></div>';
+  }
+  if(critical.length>0){
+    html+=`<div style="font-size:13px;font-weight:700;color:var(--danger);margin-bottom:8px;">⛔ สินค้าหมดสต็อก (${critical.length} รายการ)</div>`;
+    html+=critical.map(p=>`<div class="alert-item critical">
+      <div class="alert-icon">⛔</div>
+      <div class="alert-text"><strong>${p.name} <span style="font-size:11px;color:var(--text-muted);">[${p.sku||''}]</span></strong>
+      <span>${p.brand||''} | หมวด: ${p.category} | ที่เก็บ: ${p.location||'-'} | ขั้นต่ำ: ${p.minStock} ${p.unit}</span>
+      ${p.supplier?`<span>ซัพพลายเออร์: ${p.supplier}</span>`:''}</div>
+      <button class="btn btn-sm btn-success" onclick="quickStockIn('${p.id}')">+ รับสินค้า</button>
+    </div>`).join('');
+  }
+  if(low.length>0){
+    html+=`<div style="font-size:13px;font-weight:700;color:var(--warning);margin-bottom:8px;margin-top:16px;">⚠️ สินค้าใกล้หมด (${low.length} รายการ)</div>`;
+    html+=low.map(p=>`<div class="alert-item">
+      <div class="alert-icon">⚠️</div>
+      <div class="alert-text"><strong>${p.name} <span style="font-size:11px;color:var(--text-muted);">[${p.sku||''}]</span></strong>
+      <span>คงเหลือ: <b>${p.stock} ${p.unit}</b> / ขั้นต่ำ: ${p.minStock} ${p.unit} | ที่เก็บ: ${p.location||'-'}</span>
+      ${p.supplier?`<span>ซัพพลายเออร์: ${p.supplier}</span>`:''}</div>
+      <button class="btn btn-sm btn-success" onclick="quickStockIn('${p.id}')">+ รับสินค้า</button>
+    </div>`).join('');
+  }
+  if(expiring.length>0){
+    html+=`<div style="font-size:13px;font-weight:700;color:var(--info);margin-bottom:8px;margin-top:16px;">📅 สินค้าใกล้หมดอายุ (ภายใน 90 วัน)</div>`;
+    html+=expiring.map(p=>{ const days=Math.ceil((new Date(p.expiry)-new Date())/(1000*60*60*24));
+      return `<div class="alert-item" style="background:#eff6ff;border-color:#bfdbfe;">
+        <div class="alert-icon">📅</div>
+        <div class="alert-text"><strong>${p.name}</strong>
+        <span>หมดอายุ: ${p.expiry} (อีก ${days} วัน) | คงเหลือ: ${p.stock} ${p.unit}</span></div>
+        <span class="badge badge-info">${days} วัน</span>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('alertList').innerHTML=html;
+}
+
+// ============================================================
+// REPORT
+// ============================================================
+function renderReport() {
+  const bp=branchProducts();
+  const totalCost=bp.reduce((s,p)=>s+p.costPrice*p.stock,0);
+  const totalItems=bp.reduce((s,p)=>s+p.stock,0);
+  const thirtyAgo=new Date(Date.now()-30*24*60*60*1000).toISOString();
+  const bh=branchHistory().filter(h=>h.createdAt>=thirtyAgo);
+  const totalIn=bh.filter(h=>h.type==='in').reduce((s,h)=>s+h.qty,0);
+  const totalOut=bh.filter(h=>h.type==='out').reduce((s,h)=>s+h.qty,0);
+
+  document.getElementById('reportStats').innerHTML=`
+    <div class="stat-card purple"><div class="stat-label">สินค้าทั้งหมด</div><div class="stat-value">${bp.length}</div><div class="stat-sub">รายการ</div></div>
+    <div class="stat-card blue"><div class="stat-label">จำนวนสต็อกรวม</div><div class="stat-value">${fmtInt(totalItems)}</div><div class="stat-sub">หน่วย</div></div>
+    <div class="stat-card green"><div class="stat-label">มูลค่าต้นทุนสต็อก</div><div class="stat-value" style="font-size:18px;">฿${fmt(totalCost)}</div><div class="stat-sub">ณ ปัจจุบัน</div></div>
+    <div class="stat-card yellow"><div class="stat-label">รับสินค้า 30 วัน</div><div class="stat-value">${fmtInt(totalIn)}</div><div class="stat-sub">หน่วย</div></div>
+    <div class="stat-card red"><div class="stat-label">ใช้สินค้า 30 วัน</div><div class="stat-value">${fmtInt(totalOut)}</div><div class="stat-sub">หน่วย</div></div>
+  `;
+
+  const catMap={};
+  bp.forEach(p=>{ const c=p.category||'อื่นๆ'; if(!catMap[c]) catMap[c]={count:0,value:0,items:0}; catMap[c].count++; catMap[c].value+=p.costPrice*p.stock; catMap[c].items+=p.stock; });
+  const catList=Object.entries(catMap).sort((a,b)=>b[1].value-a[1].value);
+  document.getElementById('reportByCategory').innerHTML=`
+    <table><thead><tr><th>หมวดหมู่</th><th>รายการ</th><th>จำนวนสต็อก</th><th>มูลค่าต้นทุน</th></tr></thead>
+    <tbody>${catList.map(([cat,d])=>`<tr><td><span class="badge ${categoryClass(cat)}">${cat}</span></td><td>${d.count}</td><td>${fmtInt(d.items)}</td><td>฿${fmt(d.value)}</td></tr>`).join('')}</tbody></table>`;
+
+  const top10=[...bp].sort((a,b)=>(b.costPrice*b.stock)-(a.costPrice*a.stock)).slice(0,10);
+  document.getElementById('reportTopStock').innerHTML=`
+    <table><thead><tr><th>#</th><th>สินค้า</th><th>สต็อก</th><th>มูลค่า</th></tr></thead>
+    <tbody>${top10.map((p,i)=>`<tr><td style="color:var(--text-muted);font-weight:700;">${i+1}</td><td><div style="font-weight:600;">${p.name}</div><div style="font-size:11px;color:var(--text-muted);">${p.brand||''}</div></td><td>${p.stock} ${p.unit}</td><td>฿${fmt(p.costPrice*p.stock)}</td></tr>`).join('')}</tbody></table>`;
+
+  const byDate={};
+  bh.forEach(h=>{ const d=(h.date||h.createdAt.split('T')[0]); if(!byDate[d]) byDate[d]={in:0,out:0}; if(h.type==='in') byDate[d].in+=h.qty; if(h.type==='out') byDate[d].out+=h.qty; });
+  const dateList=Object.entries(byDate).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,15);
+  document.getElementById('reportSummary').innerHTML=dateList.length===0
+    ? '<div class="empty-state"><p>ยังไม่มีข้อมูล 30 วันล่าสุด</p></div>'
+    : `<table><thead><tr><th>วันที่</th><th>รับเข้า</th><th>ใช้ออก</th><th>สุทธิ</th></tr></thead>
+    <tbody>${dateList.map(([d,v])=>`<tr><td>${d}</td><td style="color:var(--success);font-weight:600;">+${fmtInt(v.in)}</td><td style="color:var(--danger);font-weight:600;">-${fmtInt(v.out)}</td><td style="font-weight:700;">${v.in-v.out>=0?'+':''}${fmtInt(v.in-v.out)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function renderSettings() {
+  const b = state.loggedInBranch;
+  const bp = branchProducts();
+  const bh = branchHistory();
+  document.getElementById('settingBranchName').textContent = DEFAULT_ACCOUNTS[b].name;
+  document.getElementById('settingUser').textContent = DEFAULT_ACCOUNTS[b].user;
+  document.getElementById('settingProductCount').textContent = bp.length;
+  document.getElementById('settingHistCount').textContent = bh.length;
+}
+
+function changePassword() {
+  const b = state.loggedInBranch;
+  const old  = document.getElementById('pwdOld').value;
+  const nw   = document.getElementById('pwdNew').value;
+  const conf = document.getElementById('pwdConfirm').value;
+  const storedPass = state.accounts[b]?.pass || DEFAULT_ACCOUNTS[b].pass;
+  if(old!==storedPass){ showToast('รหัสผ่านเดิมไม่ถูกต้อง','error'); return; }
+  if(!nw||nw.length<4){ showToast('รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัว','error'); return; }
+  if(nw!==conf){ showToast('รหัสผ่านใหม่ไม่ตรงกัน','error'); return; }
+  state.accounts[b] = { pass: nw };
+  save();
+  document.getElementById('pwdOld').value='';
+  document.getElementById('pwdNew').value='';
+  document.getElementById('pwdConfirm').value='';
+  showToast('✅ เปลี่ยนรหัสผ่านเรียบร้อย','success');
+}
+
+function confirmClearData() {
+  const b = state.loggedInBranch;
+  showConfirm('⚠️','ล้างข้อมูลทั้งหมด?',`ต้องการลบสินค้าและประวัติทั้งหมดของ ${DEFAULT_ACCOUNTS[b].name}? ไม่สามารถกู้คืนได้!`, ()=>{
+    state.products = state.products.filter(p=>p.branch!==b);
+    state.history  = state.history.filter(h=>h.branch!==b);
+    save(); updateBadgeCounts(); renderSettings(); closeConfirm();
+    showToast('🗑️ ล้างข้อมูลเรียบร้อย','warning');
+  }, 'ล้างข้อมูล');
+}
+
+// ============================================================
+// EXPORT CSV
+// ============================================================
+function exportCSV() {
+  const bp=branchProducts();
+  const headers=['รหัส','ชื่อสินค้า','แบรนด์','หมวดหมู่','หน่วย','สต็อก','ขั้นต่ำ','สูงสุด','ต้นทุน','ราคาขาย','ที่เก็บ','ซัพพลายเออร์','หมดอายุ','หมายเหตุ'];
+  const rows=bp.map(p=>[p.sku,p.name,p.brand,p.category,p.unit,p.stock,p.minStock,p.maxStock,p.costPrice,p.sellPrice,p.location,p.supplier,p.expiry,p.note].map(v=>`"${v||''}"`).join(','));
+  const csv='﻿'+[headers.join(','),...rows].join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=`stock_${DEFAULT_ACCOUNTS[state.loggedInBranch].name}_${today()}.csv`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ============================================================
+// CONFIRM DIALOG
+// ============================================================
+function showConfirm(icon, title, msg, onOk, btnLabel='ยืนยัน') {
+  document.getElementById('confirmIcon').textContent=icon;
+  document.getElementById('confirmTitle').textContent=title;
+  document.getElementById('confirmMsg').textContent=msg;
+  document.getElementById('confirmBtn').textContent=btnLabel;
+  document.getElementById('confirmBtn').onclick=onOk;
+  document.getElementById('confirmOverlay').classList.add('show');
+}
+function closeConfirm() { document.getElementById('confirmOverlay').classList.remove('show'); }
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg,type='') {
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div'); t.className=`toast ${type}`; t.textContent=msg;
+  c.appendChild(t); setTimeout(()=>t.classList.add('show'),50);
+  setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(),300); },3000);
+}
+</script>
+</body>
+</html>
